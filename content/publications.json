@@ -1,0 +1,26 @@
+{
+  "featured": "sober-now-what",
+  "publications": [
+    {
+      "id": "sober-now-what",
+      "title": "Sober, Now What?",
+      "subtitle": "A Field Guide to Building a Life Worth Staying Sober For",
+      "author": "Matt Livingston",
+      "description": [
+        "Getting sober is one thing. Figuring out what to do with your life afterward is another.",
+        "Sober, Now What? is a practical, occasionally irreverent field guide to navigating life beyond addiction. Explore purpose, identity, relationships, habits and the everyday work of becoming someone you actually want to be."
+      ],
+      "cover": {
+        "src": "assets/images/sober-now-what.webp",
+        "width": 1024,
+        "height": 1536,
+        "alt": "Book cover with a green seedling growing through cracked pavement at sunrise"
+      },
+      "status": "coming-soon",
+      "format": "ebook",
+      "price": 0,
+      "currency": "USD",
+      "downloadUrl": null
+    }
+  ]
+}

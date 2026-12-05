@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Render the publication catalogue into a static homepage."""
+
+import argparse
+import json
+from html import escape
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+PUBLIC = ROOT / "public"
+ORIGIN = "https://newleafbook.com/"
+STATUSES = {"coming-soon": "Coming Soon", "available": "Available"}
+FORMATS = {"ebook": ("ebook", "EBook"), "paperback": ("paperback", "Paperback")}
+
+
+def local_asset(value):
+    url = urlsplit(value)
+    if url.netloc or url.scheme or not url.path or value.startswith("//") or "\\" in value:
+        raise ValueError(f"Expected a local asset path, got {value!r}")
+    file = (PUBLIC / unquote(url.path).lstrip("/")).resolve()
+    if not file.is_relative_to(PUBLIC.resolve()) or not file.is_file():
+        raise ValueError(f"Missing or invalid public asset: {value!r}")
+
+
+def download_url(book):
+    value = book.get("downloadUrl")
+    if book["status"] == "coming-soon" and value is None:
+        return None
+    if book["status"] != "available" or not value or any(c.isspace() for c in value):
+        raise ValueError(f"Supply a download URL only for an available book: {book['id']}")
+    url = urlsplit(value)
+    if url.scheme:
+        if url.scheme != "https" or not url.hostname or url.username or url.password or "\\" in value:
+            raise ValueError(f"Expected a valid HTTPS download URL: {value!r}")
+    else:
+        local_asset(value)
+    return value
+
+
+def render_publication(book, heading="h3"):
+    status = STATUSES[book["status"]]
+    status_class = " tag-available" if book["status"] == "available" else ""
+    format_label, _ = FORMATS[book["format"]]
+    price = book["price"]
+    if price < 0:
+        raise ValueError(f"Negative price for {book['id']}")
+    format_text = f"Free {format_label}" if price == 0 else format_label
+    if price == 0:
+        pricing = (
+            "<strong>Free. Always.</strong>"
+            "<p>No payment. No subscription. Just a resource for anyone ready to build something better.</p>"
+        )
+    else:
+        pricing = f"<strong>{escape(book['currency'])} {price:,.2f}</strong>"
+    cover = book["cover"]
+    local_asset(cover["src"])
+    description = "".join(f"<p>{escape(paragraph)}</p>" for paragraph in book["description"])
+    url = download_url(book)
+    link = ""
+    if url:
+        download_attr = "" if urlsplit(url).netloc else " download"
+        link = f'\n            <a class="button download" href="{escape(url)}"{download_attr}>Download {escape(format_label)}</a>'
+    book_id = escape(book["id"])
+    return f'''        <article class="publication" aria-labelledby="{book_id}-title">
+          <figure class="cover-stage">
+            <img src="{escape(cover["src"])}" width="{int(cover["width"])}" height="{int(cover["height"])}" alt="{escape(cover["alt"])}" decoding="async">
+          </figure>
+          <div class="publication-copy">
+            <div class="publication-meta">
+              <span class="tag tag-status{status_class}">{status}</span>
+              <span class="tag tag-format">{escape(format_text)}</span>
+            </div>
+            <{heading} class="publication-title" id="{book_id}-title">{escape(book["title"])}</{heading}>
+            <p class="subtitle">{escape(book["subtitle"])}</p>
+            <p class="byline">By {escape(book["author"])}</p>
+            <div class="book-description">{description}</div>
+            <div class="price">{pricing}</div>{link}
+          </div>
+        </article>'''
+
+
+def structured_book(book):
+    _, schema_format = FORMATS[book["format"]]
+    data = {
+        "@type": "Book",
+        "name": book["title"],
+        "alternateName": book["subtitle"],
+        "author": {"@type": "Person", "name": book["author"]},
+        "publisher": {"@type": "Organization", "name": "Newleaf Library"},
+        "description": " ".join(book["description"]),
+        "image": ORIGIN + book["cover"]["src"].lstrip("/"),
+        "inLanguage": "en",
+        "bookFormat": "https://schema.org/" + schema_format,
+        "isAccessibleForFree": book["price"] == 0,
+    }
+    if book["status"] == "available":
+        data["offers"] = {
+            "@type": "Offer",
+            "price": book["price"],
+            "priceCurrency": book["currency"],
+            "availability": "https://schema.org/InStock",
+            "url": ORIGIN + "#" + book["id"] + "-title",
+        }
+    return data
+
+
+def render():
+    catalogue = json.loads((ROOT / "content/publications.json").read_text(encoding="utf-8"))
+    books = catalogue["publications"]
+    by_id = {book["id"]: book for book in books}
+    if len(by_id) != len(books):
+        raise ValueError("Publication IDs must be unique")
+    featured = by_id[catalogue["featured"]]
+    others = [book for book in books if book is not featured]
+    featured_markup = render_publication(featured)
+    if others:
+        other_markup = "\n".join(render_publication(book, heading="h4") for book in others)
+        featured_markup += f'''
+        <section class="catalogue" aria-labelledby="catalogue-title">
+          <h3 class="section-title" id="catalogue-title">More from the library</h3>
+{other_markup}
+        </section>'''
+    cover = featured["cover"]
+    schema = json.dumps(
+        {"@context": "https://schema.org", "@graph": [structured_book(book) for book in books]},
+        ensure_ascii=False, indent=2,
+    ).replace("<", "\\u003c")
+    replacements = {
+        "@@FEATURED@@": featured_markup,
+        "@@BOOK_DATA@@": schema,
+        "@@OG_IMAGE@@": escape(ORIGIN + cover["src"].lstrip("/")),
+        "@@OG_WIDTH@@": str(int(cover["width"])),
+        "@@OG_HEIGHT@@": str(int(cover["height"])),
+        "@@OG_ALT@@": escape(cover["alt"]),
+    }
+    html = (ROOT / "content/index.template.html").read_text(encoding="utf-8")
+    for marker, value in replacements.items():
+        html = html.replace(marker, value)
+    return html
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="check that public/index.html is current")
+    args = parser.parse_args()
+    output = PUBLIC / "index.html"
+    html = render()
+    if args.check:
+        if not output.is_file() or output.read_text(encoding="utf-8") != html:
+            parser.exit(1, "public/index.html is out of date. Run python3 scripts/render.py.\n")
+        return
+    output.write_text(html, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
