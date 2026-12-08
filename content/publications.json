@@ -22,6 +22,28 @@
       "currency": "USD",
       "pageUrl": "sober-now-what/",
       "downloadUrl": null
+    },
+    {
+      "id": "sober-by-design",
+      "title": "Sober by Design",
+      "subtitle": "7 Systems That Make Relapse a Category Error",
+      "author": "Matt Livingston",
+      "description": [
+        "Most quitting plans run on willpower: one wall, no backups, and a promise to stay alert forever.",
+        "Sober by Design treats sobriety the way an engineer treats security. Build it in seven layers, from identity and environment to the Clarity Rule, so no single bad night can take the whole thing down. Includes a 30-day install plan and workbook."
+      ],
+      "cover": {
+        "src": "assets/images/sober-by-design.webp",
+        "width": 600,
+        "height": 900,
+        "alt": "Cover of Sober by Design by Matt Livingston: a sprout at the center of seven concentric rings on a navy blueprint grid"
+      },
+      "status": "available",
+      "format": "ebook",
+      "price": 0,
+      "currency": "USD",
+      "pageUrl": "sober-by-design/",
+      "downloadUrl": null
     }
   ]
 }
