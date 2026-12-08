@@ -23,12 +23,25 @@ def local_asset(value):
         raise ValueError(f"Missing or invalid public asset: {value!r}")
 
 
-def download_url(book):
-    value = book.get("downloadUrl")
-    if book["status"] == "coming-soon" and value is None:
+def page_url(book):
+    value = book.get("pageUrl")
+    if value is None:
         return None
     if book["status"] != "available" or not value or any(c.isspace() for c in value):
-        raise ValueError(f"Supply a download URL only for an available book: {book['id']}")
+        raise ValueError(f"Supply a page URL only for an available book: {book['id']}")
+    url = urlsplit(value)
+    if url.scheme or url.netloc or url.query or url.fragment or not url.path.endswith("/") or "\\" in value:
+        raise ValueError(f"Expected a local page path ending in '/', got {value!r}")
+    local_asset(url.path + "index.html")
+    return value
+
+
+def download_url(book):
+    value = book.get("downloadUrl")
+    if value is None and (book["status"] == "coming-soon" or page_url(book)):
+        return None
+    if book["status"] != "available" or not value or any(c.isspace() for c in value):
+        raise ValueError(f"Supply a download URL or page URL for an available book, and neither for a coming-soon one: {book['id']}")
     url = urlsplit(value)
     if url.scheme:
         if url.scheme != "https" or not url.hostname or url.username or url.password or "\\" in value:
@@ -57,10 +70,14 @@ def render_publication(book, heading="h3"):
     local_asset(cover["src"])
     description = "".join(f"<p>{escape(paragraph)}</p>" for paragraph in book["description"])
     url = download_url(book)
+    page = page_url(book)
     link = ""
+    if page:
+        label = f"Get the free {format_label}" if price == 0 else f"Get the {format_label}"
+        link += f'\n            <a class="button download" href="{escape(page)}">{escape(label)}</a>'
     if url:
         download_attr = "" if urlsplit(url).netloc else " download"
-        link = f'\n            <a class="button download" href="{escape(url)}"{download_attr}>Download {escape(format_label)}</a>'
+        link += f'\n            <a class="button download" href="{escape(url)}"{download_attr}>Download {escape(format_label)}</a>'
     book_id = escape(book["id"])
     return f'''        <article class="publication" aria-labelledby="{book_id}-title">
           <figure class="cover-stage">
@@ -94,13 +111,16 @@ def structured_book(book):
         "bookFormat": "https://schema.org/" + schema_format,
         "isAccessibleForFree": book["price"] == 0,
     }
+    page = page_url(book)
+    if page:
+        data["url"] = ORIGIN + page.lstrip("/")
     if book["status"] == "available":
         data["offers"] = {
             "@type": "Offer",
             "price": book["price"],
             "priceCurrency": book["currency"],
             "availability": "https://schema.org/InStock",
-            "url": ORIGIN + "#" + book["id"] + "-title",
+            "url": data.get("url", ORIGIN + "#" + book["id"] + "-title"),
         }
     return data
 

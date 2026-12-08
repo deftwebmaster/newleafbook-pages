@@ -44,6 +44,6 @@ Deploy the contents of `public/`. Serve this directory directly so `index.html` 
 ## Launch the featured ebook
 
 1. Put the release file in `public/downloads/`, or use a public, direct HTTPS file URL.
-2. In the featured publication record, change `status` from `coming-soon` to `available` and set `downloadUrl` to the actual file path relative to `public/` or to the HTTPS URL. Keep `price` at `0` for the inaugural ebook.
+2. In the featured publication record, change `status` from `coming-soon` to `available` and set `downloadUrl` to the actual file path relative to `public/` or to the HTTPS URL. Keep `price` at `0` for the inaugural ebook. If the book has its own landing page under `public/` (for example `public/sober-now-what/index.html`), set `pageUrl` to that folder path with a trailing slash, such as `sober-now-what/`, instead of or as well as `downloadUrl`. The homepage then links to the page and uses its URL in the Book metadata.
 3. Run `python3 scripts/render.py`. The generated site switches the status to **Available**, adds the download link and includes the available offer in the Book metadata. Local paths use the browser's download behavior. For an external file, configure its host to send `Content-Disposition: attachment` if a direct download is desired.
 4. Test the link in the preview and again after deployment.

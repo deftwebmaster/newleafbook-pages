@@ -12,14 +12,15 @@
       ],
       "cover": {
         "src": "assets/images/sober-now-what.webp",
-        "width": 1024,
-        "height": 1536,
-        "alt": "Book cover with a green seedling growing through cracked pavement at sunrise"
+        "width": 600,
+        "height": 900,
+        "alt": "Cover of Sober, Now What? by Matt Livingston: a green seedling inside a thin circle on a deep green background"
       },
-      "status": "coming-soon",
+      "status": "available",
       "format": "ebook",
       "price": 0,
       "currency": "USD",
+      "pageUrl": "sober-now-what/",
       "downloadUrl": null
     }
   ]
