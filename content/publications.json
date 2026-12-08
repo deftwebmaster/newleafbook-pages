@@ -32,6 +32,11 @@
         "Most quitting plans run on willpower: one wall, no backups, and a promise to stay alert forever.",
         "Sober by Design treats sobriety the way an engineer treats security. Build it in seven layers, from identity and environment to the Clarity Rule, so no single bad night can take the whole thing down. Includes a 30-day install plan and workbook."
       ],
+      "note": {
+        "text": "If the systems thinking clicks, Matt writes more essays on it at",
+        "linkText": "matt.st",
+        "href": "https://matt.st/"
+      },
       "cover": {
         "src": "assets/images/sober-by-design.webp",
         "width": 600,

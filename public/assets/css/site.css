@@ -313,6 +313,8 @@ nav a:hover { color: var(--leaf); text-decoration: underline; }
 }
 
 .book-description p + p { margin-top: .75rem; }
+.book-description a { color: var(--forest); text-underline-offset: .18em; }
+.book-description a:hover { color: var(--teal); }
 
 .price {
   margin-top: 1.5rem;

@@ -36,6 +36,19 @@ def page_url(book):
     return value
 
 
+def render_note(book):
+    note = book.get("note")
+    if note is None:
+        return ""
+    url = urlsplit(note["href"])
+    if url.scheme != "https" or not url.hostname or url.username or url.password:
+        raise ValueError(f"Expected an HTTPS note link for {book['id']}: {note['href']!r}")
+    return (
+        f'<p class="book-note">{escape(note["text"])} '
+        f'<a href="{escape(note["href"])}">{escape(note["linkText"])}</a>.</p>'
+    )
+
+
 def download_url(book):
     value = book.get("downloadUrl")
     if value is None and (book["status"] == "coming-soon" or page_url(book)):
@@ -69,6 +82,7 @@ def render_publication(book, heading="h3"):
     cover = book["cover"]
     local_asset(cover["src"])
     description = "".join(f"<p>{escape(paragraph)}</p>" for paragraph in book["description"])
+    description += render_note(book)
     url = download_url(book)
     page = page_url(book)
     link = ""
