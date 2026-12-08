@@ -23,15 +23,38 @@ def local_asset(value):
         raise ValueError(f"Missing or invalid public asset: {value!r}")
 
 
+LIBRARY = "Newleaf Library"
+
+
+def is_https(value):
+    url = urlsplit(value)
+    if not url.scheme:
+        return False
+    if url.scheme != "https" or not url.hostname or url.username or url.password or "\\" in value:
+        raise ValueError(f"Expected a valid HTTPS URL: {value!r}")
+    return True
+
+
+def check_image(value):
+    if not is_https(value):
+        local_asset(value)
+
+
+def image_url(value):
+    return value if urlsplit(value).scheme else ORIGIN + value.lstrip("/")
+
+
 def page_url(book):
     value = book.get("pageUrl")
     if value is None:
         return None
     if book["status"] != "available" or not value or any(c.isspace() for c in value):
         raise ValueError(f"Supply a page URL only for an available book: {book['id']}")
+    if is_https(value):
+        return value
     url = urlsplit(value)
-    if url.scheme or url.netloc or url.query or url.fragment or not url.path.endswith("/") or "\\" in value:
-        raise ValueError(f"Expected a local page path ending in '/', got {value!r}")
+    if url.netloc or url.query or url.fragment or not url.path.endswith("/") or "\\" in value:
+        raise ValueError(f"Expected an HTTPS URL or a local page path ending in '/', got {value!r}")
     local_asset(url.path + "index.html")
     return value
 
@@ -80,7 +103,7 @@ def render_publication(book, heading="h3"):
     else:
         pricing = f"<strong>{escape(book['currency'])} {price:,.2f}</strong>"
     cover = book["cover"]
-    local_asset(cover["src"])
+    check_image(cover["src"])
     description = "".join(f"<p>{escape(paragraph)}</p>" for paragraph in book["description"])
     description += render_note(book)
     url = download_url(book)
@@ -111,6 +134,29 @@ def render_publication(book, heading="h3"):
         </article>'''
 
 
+def publisher(book):
+    name = book.get("publisher", LIBRARY)
+    if name == LIBRARY:
+        return {"@type": "Organization", "name": LIBRARY, "url": ORIGIN}
+    return {"@type": "Person", "name": name}
+
+
+def is_library(book):
+    return book.get("publisher", LIBRARY) == LIBRARY
+
+
+def render_shelf(shelf_id, title, intro, books):
+    if not books:
+        return ""
+    intro_markup = f'\n          <p class="shelf-intro">{escape(intro)}</p>' if intro else ""
+    markup = "\n".join(render_publication(book, heading="h4") for book in books)
+    return f'''
+        <section class="catalogue" aria-labelledby="{shelf_id}">
+          <h3 class="section-title" id="{shelf_id}">{escape(title)}</h3>{intro_markup}
+{markup}
+        </section>'''
+
+
 def structured_book(book):
     _, schema_format = FORMATS[book["format"]]
     data = {
@@ -118,16 +164,16 @@ def structured_book(book):
         "name": book["title"],
         "alternateName": book["subtitle"],
         "author": {"@type": "Person", "name": book["author"]},
-        "publisher": {"@type": "Organization", "name": "Newleaf Library"},
+        "publisher": publisher(book),
         "description": " ".join(book["description"]),
-        "image": ORIGIN + book["cover"]["src"].lstrip("/"),
+        "image": image_url(book["cover"]["src"]),
         "inLanguage": "en",
         "bookFormat": "https://schema.org/" + schema_format,
         "isAccessibleForFree": book["price"] == 0,
     }
     page = page_url(book)
     if page:
-        data["url"] = ORIGIN + page.lstrip("/")
+        data["url"] = page if urlsplit(page).scheme else ORIGIN + page.lstrip("/")
     if book["status"] == "available":
         data["offers"] = {
             "@type": "Offer",
@@ -146,15 +192,16 @@ def render():
     if len(by_id) != len(books):
         raise ValueError("Publication IDs must be unique")
     featured = by_id[catalogue["featured"]]
+    if not is_library(featured):
+        raise ValueError("The featured book must be a Newleaf Library title")
     others = [book for book in books if book is not featured]
+    library = [book for book in others if is_library(book)]
+    elsewhere = [book for book in others if not is_library(book)]
     featured_markup = render_publication(featured)
-    if others:
-        other_markup = "\n".join(render_publication(book, heading="h4") for book in others)
-        featured_markup += f'''
-        <section class="catalogue" aria-labelledby="catalogue-title">
-          <h3 class="section-title" id="catalogue-title">More from the library</h3>
-{other_markup}
-        </section>'''
+    featured_markup += render_shelf("catalogue-title", "More from the library", None, library)
+    if elsewhere:
+        shelf = catalogue["elsewhere"]
+        featured_markup += render_shelf("elsewhere-title", shelf["title"], shelf.get("intro"), elsewhere)
     cover = featured["cover"]
     schema = json.dumps(
         {"@context": "https://schema.org", "@graph": [structured_book(book) for book in books]},
@@ -163,7 +210,7 @@ def render():
     replacements = {
         "@@FEATURED@@": featured_markup,
         "@@BOOK_DATA@@": schema,
-        "@@OG_IMAGE@@": escape(ORIGIN + cover["src"].lstrip("/")),
+        "@@OG_IMAGE@@": escape(image_url(cover["src"])),
         "@@OG_WIDTH@@": str(int(cover["width"])),
         "@@OG_HEIGHT@@": str(int(cover["height"])),
         "@@OG_ALT@@": escape(cover["alt"]),

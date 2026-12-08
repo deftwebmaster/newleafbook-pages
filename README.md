@@ -38,6 +38,7 @@ Deploy the contents of `public/`. Serve this directory directly so `index.html` 
 
 1. Place its cover in `public/assets/images/`. Export a WebP at the artwork's native aspect ratio.
 2. Add an entry to the `publications` array in `content/publications.json`. Copy the first entry as a guide and give the new record a unique, URL-friendly `id`. Set its title, subtitle, author, description paragraphs, cover filename, pixel dimensions, alt text, status, format, price and ISO currency code. Supported formats are `ebook` and `paperback`.
+   To list a free book that isn't a Newleaf Library title, set its `publisher` (for example `"Matt Livingston"`). It appears in a separate section titled by the top-level `elsewhere` field, and its `pageUrl` and cover `src` may be HTTPS URLs on another site. An optional `note` (`text`, `linkText`, `href`) adds one linked line after a book's description.
 3. The top-level `featured` field selects the lead book. Additional entries appear beneath it in catalogue order. When changing the featured selection, review the homepage's first-release copy and the workbook section for relevance.
 4. Regenerate the HTML, preview the layout, and deploy.
 

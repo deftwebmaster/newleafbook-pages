@@ -1,5 +1,9 @@
 {
   "featured": "sober-now-what",
+  "elsewhere": {
+    "title": "Also free from Matt Livingston",
+    "intro": "Not a Newleaf Library title, but just as free, and written for the same reader."
+  },
   "publications": [
     {
       "id": "sober-now-what",
@@ -28,6 +32,7 @@
       "title": "Sober by Design",
       "subtitle": "7 Systems That Make Relapse a Category Error",
       "author": "Matt Livingston",
+      "publisher": "Matt Livingston",
       "description": [
         "Most quitting plans run on willpower: one wall, no backups, and a promise to stay alert forever.",
         "Sober by Design treats sobriety the way an engineer treats security. Build it in seven layers, from identity and environment to the Clarity Rule, so no single bad night can take the whole thing down. Includes a 30-day install plan and workbook."
@@ -38,16 +43,16 @@
         "href": "https://matt.st/"
       },
       "cover": {
-        "src": "assets/images/sober-by-design.webp",
-        "width": 600,
-        "height": 900,
-        "alt": "Cover of Sober by Design by Matt Livingston: a sprout at the center of seven concentric rings on a navy blueprint grid"
+        "src": "https://mattlivingston.com/books/sober-by-design/sober-by-design-cover.webp",
+        "width": 800,
+        "height": 1200,
+        "alt": "Cover of Sober by Design by Matt Livingston: blueprint drawings of flowcharts, gears, a staircase and a target on a navy grid"
       },
       "status": "available",
       "format": "ebook",
       "price": 0,
       "currency": "USD",
-      "pageUrl": "sober-by-design/",
+      "pageUrl": "https://mattlivingston.com/books/sober-by-design/",
       "downloadUrl": null
     }
   ]

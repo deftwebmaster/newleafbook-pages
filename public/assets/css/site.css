@@ -333,6 +333,7 @@ nav a:hover { color: var(--leaf); text-decoration: underline; }
 .catalogue { margin-top: var(--section-space); }
 .catalogue > h3 { margin-bottom: 2rem; }
 .catalogue .publication + .publication { margin-top: 3rem; }
+.shelf-intro { max-width: 36rem; margin: -1.25rem 0 2rem; color: var(--ink-muted); }
 
 .discover .shell {
   border-top: 1px solid var(--line);
