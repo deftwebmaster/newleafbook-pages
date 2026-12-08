@@ -420,6 +420,8 @@ nav a:hover { color: var(--leaf); text-decoration: underline; }
 .footer-inner { flex-wrap: wrap; padding-block: 1.8rem; }
 .footer-inner p { color: var(--light-muted); font-size: .82rem; }
 .footer-dot { margin-inline: .2em; }
+.footer-inner p a { text-underline-offset: .18em; }
+.footer-inner p a:hover { color: var(--leaf); }
 
 @media (max-width: 800px) {
   .hero-botanical { width: 48%; opacity: .64; }

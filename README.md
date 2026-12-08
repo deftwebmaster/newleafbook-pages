@@ -1,6 +1,6 @@
 # Newleaf Library
 
-Newleaf Library is an independent recovery publishing initiative under Operation Newleaf. This repo contains the static homepage for [newleafbook.com](https://newleafbook.com/).
+Newleaf Library is an independent recovery publishing initiative created by [Matt Livingston](https://mattlivingston.com/). This repo contains the static homepage for [newleafbook.com](https://newleafbook.com/).
 
 ## Local development
 
